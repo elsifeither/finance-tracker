@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  THYMELEAF NOTE:
+  <html lang="en" xmlns:th="http://www.thymeleaf.org">
+-->
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FinTrack — Create Account</title>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="css/auth.css"/>
+</head>
+<body>
+
+<div class="auth-page">
+
+  <!-- Brand -->
+  <a href="login.html" class="auth-brand">
+    <div class="auth-brand-icon">
+      <svg viewBox="0 0 24 24">
+        <line x1="12" y1="1" x2="12" y2="23"/>
+        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+      </svg>
+    </div>
+    <span class="auth-brand-name">FinTrack</span>
+  </a>
+
+  <!-- Card -->
+  <div class="auth-card">
+
+    <div class="auth-header">
+      <h1>Create account</h1>
+      <p>Start tracking your finances for free</p>
+    </div>
+
+    <!--
+      THYMELEAF NOTE:
+      th:action="@{/register}" th:object="${registerRequest}"
+      Validation errors from @Valid + BindingResult appear in .field-error spans.
+      CSRF token: <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+    -->
+    <form action="/register" method="post">
+
+      <div class="field-row">
+        <div class="field">
+          <label for="firstName">First name</label>
+          <!-- th:field="*{firstName}" -->
+          <input id="firstName" name="firstName" type="text" placeholder="John"/>
+          <!-- th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}" -->
+          <span class="field-error"></span>
+        </div>
+        <div class="field">
+          <label for="lastName">Last name</label>
+          <!-- th:field="*{lastName}" -->
+          <input id="lastName" name="lastName" type="text" placeholder="Doe"/>
+          <!-- th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}" -->
+          <span class="field-error"></span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <!-- th:field="*{email}" -->
+        <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email"/>
+        <!-- th:if="${#fields.hasErrors('email')}" th:errors="*{email}" -->
+        <span class="field-error"></span>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <!-- th:field="*{password}" -->
+        <input id="password" name="password" type="password" placeholder="Min. 8 characters"/>
+        <!-- th:if="${#fields.hasErrors('password')}" th:errors="*{password}" -->
+        <span class="field-error"></span>
+      </div>
+
+      <div class="field">
+        <label for="confirmPassword">Confirm password</label>
+        <input id="confirmPassword" name="confirmPassword" type="password" placeholder="Repeat your password"/>
+        <span class="field-error"></span>
+      </div>
+
+      <button class="btn-primary" type="submit">Create Account</button>
+
+      <p class="terms">
+        By signing up you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+      </p>
+
+    </form>
+
+  </div>
+
+  <p class="auth-footer">
+    Already have an account? <a href="login.html">Sign in</a>
+  </p>
+
+</div>
+
+</body>
+</html>

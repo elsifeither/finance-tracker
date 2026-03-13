@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  THYMELEAF NOTE:
+  <html lang="en" xmlns:th="http://www.thymeleaf.org">
+-->
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FinTrack — Dashboard</title>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════
+       NAVBAR
+  ══════════════════════════════════════ -->
+  <nav class="navbar">
+
+    <a href="dashboard.html" class="navbar-brand">
+      <div class="navbar-brand-icon">
+        <svg viewBox="0 0 24 24">
+          <line x1="12" y1="1" x2="12" y2="23"/>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+      <span class="navbar-brand-name">FinTrack</span>
+    </a>
+
+    <div class="navbar-nav">
+      <a href="dashboard.html" class="nav-link active">Dashboard</a>
+      <a href="transactions.html" class="nav-link">Transactions</a>
+      <a href="income.html" class="nav-link">Income</a>
+      <a href="export.html" class="nav-link">Export</a>
+    </div>
+
+    <!--
+      THYMELEAF NOTE:
+      th:text="${currentUser.firstName + ' ' + currentUser.lastName}" for name
+      th:text="${#strings.substring(currentUser.firstName,0,1) + #strings.substring(currentUser.lastName,0,1)}" for avatar
+    -->
+    <div class="navbar-user">
+      <div class="navbar-avatar">JD</div>
+      <span class="navbar-username">John Doe</span>
+      <a href="/logout" class="btn-signout">Sign out</a>
+    </div>
+
+  </nav>
+
+  <!-- ══════════════════════════════════════
+       PAGE CONTENT
+  ══════════════════════════════════════ -->
+  <div class="page">
+
+    <!-- ── BALANCE ── -->
+    <!--
+      THYMELEAF NOTE:
+      th:text="${'$' + #numbers.formatDecimal(summary.balance, 1, 'COMMA', 2, 'POINT')}"
+      th:text="${'↑ $' + #numbers.formatDecimal(summary.totalIncome, 1, 2)}"
+      th:text="${'↓ $' + #numbers.formatDecimal(summary.totalExpenses, 1, 2)}"
+    -->
+    <div class="balance-section">
+      <div class="balance-label">Current Balance</div>
+      <div class="balance-amount">$1,410.00</div>
+      <div class="balance-meta">
+        <span><span class="income-dot"></span> $4,250.00 in</span>
+        <span><span class="expense-dot"></span> $2,840.00 out</span>
+      </div>
+    </div>
+
+    <!-- ── THIS MONTH SPENT ── -->
+    <!--
+      THYMELEAF NOTE:
+      th:text="${#temporals.format(#temporals.createNow(), 'MMMM yyyy')}"
+      th:text="${'$' + #numbers.formatDecimal(summary.totalExpenses, 1, 2)}"
+      th:style="'width:' + ${summary.spentPercent} + '%'"
+      th:text="${'$' + #numbers.formatDecimal(summary.budget, 1, 2) + ' budget'}"
+      th:text="${'$' + #numbers.formatDecimal(summary.remaining, 1, 2) + ' left'}"
+    -->
+    <div class="month-bar-wrap">
+      <div class="month-bar-header">
+        <h3>Spent in March 2026</h3>
+        <span>$2,840.00</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: 67%"></div>
+      </div>
+      <div class="month-bar-footer">
+        <span>$4,250.00 budget</span>
+        <span>$1,410.00 left</span>
+      </div>
+    </div>
+
+    <!-- ── TODAY'S TRANSACTIONS ── -->
+    <div class="section-header">
+      <!--
+        THYMELEAF NOTE:
+        th:text="${'Today, ' + #temporals.format(#temporals.createNow(), 'MMM dd')}"
+      -->
+      <h3>Today, Mar 13</h3>
+      <a href="transactions.html">All transactions →</a>
+    </div>
+
+    <!--
+      THYMELEAF NOTE:
+      th:if="${not #lists.isEmpty(todayTransactions)}"
+      th:each="tx : ${todayTransactions}"
+      th:text="${tx.emoji}"
+      th:style="'background:' + ${tx.iconBg}"
+      th:text="${tx.description}"
+      th:text="${tx.category + ' · ' + #temporals.format(tx.date, 'HH:mm')}"
+      th:text="${(tx.type == 'INCOME' ? '+' : '-') + '$' + #numbers.formatDecimal(tx.amount, 1, 2)}"
+      th:classappend="${tx.type == 'INCOME' ? 'income' : 'expense'}"
+    -->
+    <div class="tx-list">
+
+      <div class="tx-item">
+        <div class="tx-icon" style="background:#FDE8E8">🛒</div>
+        <div class="tx-info">
+          <div class="tx-title">Grocery Store</div>
+          <div class="tx-meta">Food · 09:15</div>
+        </div>
+        <div class="tx-amount expense">-$42.60</div>
+      </div>
+
+      <div class="tx-item">
+        <div class="tx-icon" style="background:#E8F0FE">☕</div>
+        <div class="tx-info">
+          <div class="tx-title">Coffee</div>
+          <div class="tx-meta">Food · 08:30</div>
+        </div>
+        <div class="tx-amount expense">-$4.50</div>
+      </div>
+
+      <div class="tx-item">
+        <div class="tx-icon" style="background:#E8F0FE">🚌</div>
+        <div class="tx-info">
+          <div class="tx-title">Bus Ticket</div>
+          <div class="tx-meta">Transport · 08:10</div>
+        </div>
+        <div class="tx-amount expense">-$2.80</div>
+      </div>
+
+    </div>
+
+    <!--
+      THYMELEAF NOTE:
+      th:if="${#lists.isEmpty(todayTransactions)}"
+    -->
+    <!-- Empty state shown when no transactions today -->
+    <!--
+    <div class="empty-state">
+      😶 No transactions today yet.
+      <p><a href="transactions.html">Add one</a></p>
+    </div>
+    -->
+
+  </div><!-- /page -->
+
+</body>
+</html>

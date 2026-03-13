@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  THYMELEAF NOTE:
+  <html lang="en" xmlns:th="http://www.thymeleaf.org">
+-->
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FinTrack — Export</title>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+  <link rel="stylesheet" href="css/export.css"/>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════
+       NAVBAR
+  ══════════════════════════════════════ -->
+  <nav class="navbar">
+    <a href="dashboard.html" class="navbar-brand">
+      <div class="navbar-brand-icon">
+        <svg viewBox="0 0 24 24">
+          <line x1="12" y1="1" x2="12" y2="23"/>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+      <span class="navbar-brand-name">FinTrack</span>
+    </a>
+
+    <div class="navbar-nav">
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <a href="transactions.html" class="nav-link">Transactions</a>
+      <a href="export.html" class="nav-link active">Export</a>
+    </div>
+
+    <div class="navbar-user">
+      <!--
+        THYMELEAF NOTE:
+        th:text="${#strings.substring(currentUser.firstName,0,1) + #strings.substring(currentUser.lastName,0,1)}"
+        th:text="${currentUser.firstName + ' ' + currentUser.lastName}"
+      -->
+      <div class="navbar-avatar">JD</div>
+      <span class="navbar-username">John Doe</span>
+      <a href="/logout" class="btn-signout">Sign out</a>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════
+       PAGE CONTENT
+  ══════════════════════════════════════ -->
+  <div class="page">
+
+    <div class="page-header">
+      <h1>Export</h1>
+      <p>Download your transactions as a CSV file</p>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         EXPORT FORM
+    ══════════════════════════════════════ -->
+    <!--
+      THYMELEAF NOTE:
+      th:action="@{/export}" method="get"
+      Spring returns a CSV file as a ResponseEntity<Resource>
+      with header: Content-Disposition: attachment; filename="transactions.csv"
+    -->
+    <div class="export-card">
+
+      <form action="/export" method="get">
+
+        <!-- Date Range -->
+        <div class="export-section">
+          <div class="export-section-label">Date Range</div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="from">From</label>
+              <input id="from" name="from" type="date"/>
+            </div>
+            <div class="field">
+              <label for="to">To</label>
+              <input id="to" name="to" type="date"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Type -->
+        <div class="export-section">
+          <div class="export-section-label">Type</div>
+          <!--
+            THYMELEAF NOTE:
+            th:field="*{type}" to pre-select on return
+          -->
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" name="type" value="ALL" checked/> All
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="type" value="INCOME"/> Income only
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="type" value="EXPENSE"/> Expenses only
+            </label>
+          </div>
+        </div>
+
+        <button class="btn-export" type="submit">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download CSV
+        </button>
+
+      </form>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         PREVIEW TABLE
+    ══════════════════════════════════════ -->
+    <div class="preview-header">
+      <h2>Preview</h2>
+      <!--
+        THYMELEAF NOTE:
+        th:text="${transactions.size() + ' rows'}"
+      -->
+      <span class="tx-count">5 rows</span>
+    </div>
+
+    <!--
+      THYMELEAF NOTE:
+      th:each="tx : ${transactions}"
+      th:text="${#temporals.format(tx.date, 'MMM dd, yyyy')}"
+      th:text="${tx.type}"
+      th:text="${tx.category}"
+      th:text="${(tx.type == 'INCOME' ? '+' : '-') + '$' + #numbers.formatDecimal(tx.amount, 1, 2)}"
+      th:classappend="${tx.type == 'INCOME' ? 'income' : 'expense'}"
+    -->
+    <div class="preview-card">
+      <table class="preview-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Category</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Mar 13, 2026</td>
+            <td><span class="type-badge expense">Expense</span></td>
+            <td>Food</td>
+            <td class="tx-amount expense">-$42.60</td>
+          </tr>
+          <tr>
+            <td>Mar 13, 2026</td>
+            <td><span class="type-badge expense">Expense</span></td>
+            <td>Food</td>
+            <td class="tx-amount expense">-$4.50</td>
+          </tr>
+          <tr>
+            <td>Mar 12, 2026</td>
+            <td><span class="type-badge expense">Expense</span></td>
+            <td>Transport</td>
+            <td class="tx-amount expense">-$2.80</td>
+          </tr>
+          <tr>
+            <td>Mar 12, 2026</td>
+            <td><span class="type-badge expense">Expense</span></td>
+            <td>Entertainment</td>
+            <td class="tx-amount expense">-$15.99</td>
+          </tr>
+          <tr>
+            <td>Mar 01, 2026</td>
+            <td><span class="type-badge income">Income</span></td>
+            <td>Salary</td>
+            <td class="tx-amount income">+$4,250.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /page -->
+
+</body>
+</html>
